@@ -97,8 +97,24 @@ function money(amount) {
     }).format(amount / 100);
 }
 
-function toPaise(value) {
-    return Math.round(Number(value) * 100);
+function parsePaise(value) {
+    if (typeof value !== "string" || value.trim() === "") return null;
+
+    const amount = Number(value);
+    const paiseValue = amount * 100;
+    if (!Number.isFinite(amount) || amount < 0 || !Number.isFinite(paiseValue)) {
+        return null;
+    }
+
+    const paise = Math.round(paiseValue);
+    if (
+        !Number.isSafeInteger(paise) ||
+        Math.abs(paiseValue - paise) > 1e-7
+    ) {
+        return null;
+    }
+
+    return paise;
 }
 
 function uid() {
@@ -316,17 +332,24 @@ function renderContributionInputs() {
 }
 
 function updateContributionTotal() {
-    const total = [...document.querySelectorAll(".contribution-input")]
-        .reduce((sum, input) => {
-            if (input.value === "" || !Number.isFinite(Number(input.value))) {
-                return sum;
-            }
+    let total = 0;
 
-            return sum + toPaise(input.value);
-        }, 0);
+    for (const input of document.querySelectorAll(".contribution-input")) {
+        if (input.value === "") continue;
 
-    $("contributionTotal").textContent =
-        `Contributions: ${money(total)}`;
+        const contribution = parsePaise(input.value);
+        if (
+            contribution === null ||
+            !Number.isSafeInteger(total + contribution)
+        ) {
+            $("contributionTotal").textContent = "Contributions: Invalid amount";
+            return;
+        }
+
+        total += contribution;
+    }
+
+    $("contributionTotal").textContent = `Contributions: ${money(total)}`;
 }
 
 function getParticipants() {
@@ -526,7 +549,7 @@ $("cancelEditBtn").addEventListener("click", cancelExpenseEdit);
 
 $("addExpenseBtn").addEventListener("click", () => {
     const title = $("expenseTitle").value.trim();
-    const amount = toPaise($("expenseAmount").value);
+    const amount = parsePaise($("expenseAmount").value);
     const participants = getParticipants();
     const equal = $("equalSplit").checked;
 
@@ -534,7 +557,7 @@ $("addExpenseBtn").addEventListener("click", () => {
         return alert("Enter expense description");
     }
 
-    if (!Number.isSafeInteger(amount) || amount <= 0) {
+    if (amount === null || amount <= 0) {
         return alert("Enter a valid amount");
     }
 
@@ -548,30 +571,32 @@ $("addExpenseBtn").addEventListener("click", () => {
     let contributionTotal = 0;
     let hasContribution = false;
 
-    document.querySelectorAll(".contribution-input").forEach(input => {
-        if (input.value === "") return;
+    for (const input of document.querySelectorAll(".contribution-input")) {
+        if (input.value === "") continue;
 
-        const value = Number(input.value);
-
-        if (!Number.isFinite(value) || value < 0) return;
-
-        const contribution = toPaise(value);
-
-        if (!Number.isSafeInteger(contribution)) return;
+        const contribution = parsePaise(input.value);
+        if (contribution === null) {
+            return alert("Enter valid contributions with up to 2 decimal places");
+        }
 
         if (contribution > 0) {
             contributions[input.dataset.id] = contribution;
             contributionTotal += contribution;
+            if (!Number.isSafeInteger(contributionTotal)) {
+                return alert("The total contributions are too large");
+            }
             hasContribution = true;
         }
-    });
+    }
 
     if (!hasContribution) {
         return alert("Enter at least one contribution");
     }
 
     if (contributionTotal !== amount) {
-        return alert(`Contributions must total ${money(amount)}`);
+        return alert(
+            `Contributions add up to ${money(contributionTotal)}, but the expense amount is ${money(amount)}.`
+        );
     }
 
     // CALCULATE SHARES
@@ -591,24 +616,18 @@ $("addExpenseBtn").addEventListener("click", () => {
 
         let total = 0;
 
-        document.querySelectorAll(".share-input").forEach(input => {
-            const value = input.value;
-
-            if (
-                value === "" ||
-                !Number.isFinite(Number(value)) ||
-                Number(value) < 0
-            ) {
-                return;
+        for (const input of document.querySelectorAll(".share-input")) {
+            const share = parsePaise(input.value);
+            if (share === null) {
+                return alert("Enter a valid share for every participant");
             }
-
-            const share = toPaise(value);
-
-            if (!Number.isSafeInteger(share)) return;
 
             shares[input.dataset.id] = share;
             total += share;
-        });
+            if (!Number.isSafeInteger(total)) {
+                return alert("The total shares are too large");
+            }
+        }
 
         if (Object.keys(shares).length !== participants.length) {
             return alert("Enter a valid share for every participant");
@@ -791,10 +810,109 @@ function groupTransfersByPair(transfers) {
     return [...grouped.values()];
 }
 
+function validateExpenseForSettlement(expense, memberIds) {
+    if (!expense || !Number.isSafeInteger(expense.amount) || expense.amount <= 0) {
+        return "has an invalid amount";
+    }
+
+    const participants = expense.participants;
+    if (
+        !Array.isArray(participants) ||
+        participants.length === 0 ||
+        new Set(participants).size !== participants.length ||
+        participants.some(id => !memberIds.has(id))
+    ) {
+        return "has invalid participants";
+    }
+
+    const contributions = getContributions(expense);
+    if (!contributions || typeof contributions !== "object" || Array.isArray(contributions)) {
+        return "has invalid contributions";
+    }
+
+    let contributionTotal = 0;
+    let hasContribution = false;
+    for (const [id, amount] of Object.entries(contributions)) {
+        if (!memberIds.has(id) || !Number.isSafeInteger(amount) || amount < 0) {
+            return "has an invalid contribution";
+        }
+
+        contributionTotal += amount;
+        if (!Number.isSafeInteger(contributionTotal)) {
+            return "has contributions that are too large";
+        }
+        hasContribution = hasContribution || amount > 0;
+    }
+
+    if (!hasContribution || contributionTotal !== expense.amount) {
+        return "has contributions that do not match its amount";
+    }
+
+    const shares = expense.shares;
+    if (!shares || typeof shares !== "object" || Array.isArray(shares)) {
+        return "has invalid participant shares";
+    }
+
+    const shareIds = Object.keys(shares);
+    if (
+        shareIds.length !== participants.length ||
+        participants.some(id => !Object.prototype.hasOwnProperty.call(shares, id))
+    ) {
+        return "has invalid participant shares";
+    }
+
+    let shareTotal = 0;
+    for (const [id, share] of Object.entries(shares)) {
+        if (
+            !participants.includes(id) ||
+            !Number.isSafeInteger(share) ||
+            share < 0
+        ) {
+            return "has an invalid participant share";
+        }
+
+        shareTotal += share;
+        if (!Number.isSafeInteger(shareTotal)) {
+            return "has participant shares that are too large";
+        }
+    }
+
+    if (shareTotal !== expense.amount) {
+        return "has participant shares that do not match its amount";
+    }
+
+    return null;
+}
+
 function calculateSettlements() {
     if (!members.length || !expenses.length) {
+        invalidateResults();
         alert("Add members and expenses first");
         return false;
+    }
+
+    const memberIds = new Set(members.map(member => member.id));
+    if (memberIds.size !== members.length) {
+        invalidateResults();
+        alert("The group has invalid member data. Review the group before splitting bills.");
+        return false;
+    }
+
+    let totalExpenses = 0;
+    for (const expense of expenses) {
+        const error = validateExpenseForSettlement(expense, memberIds);
+        if (error) {
+            invalidateResults();
+            alert(`"${expense.title || "An expense"}" ${error}. Edit or remove it before splitting bills.`);
+            return false;
+        }
+
+        totalExpenses += expense.amount;
+        if (!Number.isSafeInteger(totalExpenses)) {
+            invalidateResults();
+            alert("The combined expenses are too large to calculate safely.");
+            return false;
+        }
     }
 
     const balances = {};
