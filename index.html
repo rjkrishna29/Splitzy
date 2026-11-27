@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Splitzy | Expense Manager</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <div class="utility-controls">
+            <button id="aboutBtn" class="utility-icon-button" type="button"
+                aria-label="About Splitzy" title="About Splitzy">
+                🌐
+            </button>
+            <button id="themeToggle" class="theme-toggle" type="button"
+                aria-label="Color theme: System">
+                <span id="themeIcon" aria-hidden="true">◐</span>
+                <span id="themeLabel">System</span>
+            </button>
+        </div>
+
+        <section id="welcomeScreen" class="welcome-screen">
+            <div class="welcome-card">
+                <div class="welcome-brand">
+                    <span class="welcome-icon" aria-hidden="true">₹</span>
+                    <span>Splitzy</span>
+                </div>
+
+                <p class="welcome-tagline">Split expenses. Settle effortlessly.</p>
+                <h1>Good times together.<br>Clear bills afterward.</h1>
+                <p class="welcome-copy">
+                    Keep track of group expenses, see who paid, and settle up
+                    fairly—without the mental math.
+                </p>
+
+                <button id="getStartedBtn" class="welcome-button">
+                    Get started <span aria-hidden="true">→</span>
+                </button>
+
+                <p class="welcome-note">
+                    Your saved group and expenses stay on this device.
+                </p>
+            </div>
+        </section>
+
+        <section id="memberSetupScreen" class="setup-screen hidden">
+            <header class="flow-header">
+                <div>
+                    <p class="eyebrow">STEP 1 OF 2</p>
+                    <h1>Who’s in the group?</h1>
+                    <p>Add everyone sharing these expenses.</p>
+                </div>
+                <button id="backToWelcomeBtn" class="secondary" type="button">
+                    ← Back
+                </button>
+            </header>
+
+            <section class="card">
+                <h2>👥 Group Members</h2>
+
+                <div class="input-group">
+                    <input type="text" id="memberName" placeholder="Enter member name">
+                    <button id="addMemberBtn">+ Add Member</button>
+                </div>
+
+                <div id="memberList"></div>
+            </section>
+
+            <div class="setup-actions">
+                <p id="memberSetupHint" role="status">Add at least one member to continue.</p>
+                <button id="continueToAppBtn" type="button" disabled>
+                    Continue to expenses →
+                </button>
+            </div>
+        </section>
+
+        <main id="appScreen" class="hidden">
+            <header class="app-header">
+                <div>
+                    <div class="welcome-brand">
+                        <span class="welcome-icon small" aria-hidden="true">₹</span>
+                        <span>Splitzy</span>
+                    </div>
+                    <p>Split expenses. Settle effortlessly.</p>
+                </div>
+                <div class="header-actions">
+                    <button id="groupPdfBtn" class="secondary" type="button">
+                        🖨️ Full Trip PDF
+                    </button>
+                    <button id="editMembersBtn" class="secondary" type="button">
+                        Edit Members
+                    </button>
+                    <button class="danger" id="resetBtn" type="button">
+                        New Group
+                    </button>
+                </div>
+            </header>
+
+            <!-- ADD EXPENSE -->
+            <section class="card">
+                <h2 id="expenseFormTitle">🧾 Add Expense</h2>
+
+                <div class="input-group">
+                    <input type="text" id="expenseTitle" placeholder="Expense description">
+                    <input type="number" id="expenseAmount" placeholder="Amount (₹)" min="0.01" step="0.01">
+                </div>
+
+                <h3>Who paid? (enter each contribution)</h3>
+                <div id="contributions"></div>
+                <p id="contributionTotal" class="contribution-total" aria-live="polite">
+                    Contributions: ₹0.00
+                </p>
+
+                <h3>Who participated?</h3>
+                <div id="participants"></div>
+
+                <label class="checkbox">
+                    <input type="checkbox" id="equalSplit" checked>
+                    Split equally
+                </label>
+
+                <div id="customShares" class="custom-shares hidden">
+                    <h3>Individual Shares (₹)</h3>
+                    <div id="shareInputs"></div>
+                </div>
+
+                <div class="expense-form-actions">
+                    <button id="addExpenseBtn">+ Add Expense</button>
+                    <button id="cancelEditBtn" class="secondary hidden" type="button">
+                        Cancel Edit
+                    </button>
+                </div>
+            </section>
+
+            <!-- EXPENSE LIST -->
+            <section class="card">
+                <h2>📋 Expenses</h2>
+                <div id="expenseList">
+                    <p class="empty">No expenses added yet.</p>
+                </div>
+
+                <h3 id="totalExpenses">Total: ₹0.00</h3>
+            </section>
+
+            <!-- SPLIT -->
+            <section class="card">
+                <button id="splitBtn" class="split-btn">
+                    ⚡ Split Bills
+                </button>
+            </section>
+
+            <!-- RESULTS -->
+            <section class="card hidden" id="results">
+                <h2>📊 Settlement Summary</h2>
+
+                <div id="balanceList" class="balance-grid"></div>
+
+                <h2>💰 Who Pays Whom?</h2>
+                <div id="settlementList"></div>
+
+                <h2>🧾 Individual Bills</h2>
+                <div id="individualBills"></div>
+            </section>
+
+            <!-- INDIVIDUAL BILL -->
+            <section class="card hidden" id="individualBill">
+                <div id="billContent"></div>
+
+                <div class="actions">
+                    <button id="printBtn">🖨️ Print / Save PDF</button>
+                    <button class="danger" id="closeBillBtn">Close</button>
+                </div>
+            </section>
+
+            <section class="card hidden print-report" id="groupReport">
+                <div id="groupReportContent"></div>
+            </section>
+
+            <footer>
+                Splitzy · Split expenses. Settle effortlessly.
+            </footer>
+        </main>
+
+        <dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle">
+            <button id="closeAboutBtn" class="about-close" type="button"
+                aria-label="Close about section">×</button>
+
+            <section class="about-author">
+                <p class="eyebrow">ABOUT THE AUTHOR</p>
+                <div class="author-avatar">
+                    <!-- Place your image at Web/images/profile.png or update this src. -->
+                    <img id="authorImage" class="hidden"
+                        src="images/profile.png" alt="Author profile photo">
+                    <svg id="authorAvatarPlaceholder" viewBox="0 0 64 64"
+                        aria-hidden="true">
+                        <circle cx="32" cy="22" r="12"></circle>
+                        <path d="M10 58c2-13 10-20 22-20s20 7 22 20"></path>
+                    </svg>
+                </div>
+                <h2 id="aboutTitle">Ritabrato Pani</h2>
+                <p class="author-role">Software Developer</p>
+
+                <nav class="author-links" aria-label="Author links">
+                    <!-- Replace these # values with your profile URLs. -->
+                    <a href="https://github.com/rjkrishna29">GitHub</a>
+                    <a href="https://www.linkedin.com/in/ritabrato-pani/">LinkedIn</a>
+                    <a href="https://rjkrishna29.github.io/Portfolio/">Portfolio</a>
+                </nav>
+            </section>
+
+            <section class="about-story">
+                <h3>THE STORY</h3>
+                <h4>Why I created Splitzy</h4>
+                <p>
+                    Money should never complicate memories or friendships.<br>
+
+                    I created Splitzy to make sharing expenses effortless, so you can spend less time calculating and more time enjoying the moments that matter.
+                </p>
+            </section>
+
+            <section class="about-built">
+                <h3>BUILT WITH</h3>
+                <ul>
+                    <li>HTML5</li>
+                    <li>CSS3</li>
+                    <li>JavaScript</li>
+                </ul>
+            </section>
+
+            <footer class="about-footer">
+                <p>Made with ❤️ by Ritabrato Pani</p>
+                <p>© 2026 Splitzy</p>
+            </footer>
+        </dialog>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
