@@ -4,6 +4,7 @@ let members = JSON.parse(localStorage.getItem("members")) || [];
 let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
 let settlements = null;
 let editingExpenseId = null;
+let editingMemberId = null;
 const themeModes = ["system", "dark", "light"];
 let themePreference = localStorage.getItem("themePreference");
 
@@ -123,8 +124,18 @@ function getContributions(expense) {
 function renderMembers() {
     $("memberList").innerHTML = members.map(m => `
         <div class="member">
-            <span>${escapeHTML(m.name)}</span>
-            <button class="danger" data-remove="${m.id}">Remove</button>
+            ${editingMemberId === m.id
+                ? `<input class="member-name-input" data-member-name="${m.id}"
+                    type="text" value="${escapeHTML(m.name)}"
+                    aria-label="Edit member name">`
+                : `<span>${escapeHTML(m.name)}</span>`}
+            <div class="member-actions">
+                ${editingMemberId === m.id
+                    ? `<button class="secondary" data-save-member="${m.id}" type="button">Save</button>
+                        <button class="danger" data-cancel-member type="button">Cancel</button>`
+                    : `<button class="secondary" data-edit-member="${m.id}" type="button">Edit</button>
+                        <button class="danger" data-remove="${m.id}" type="button">Remove</button>`}
+            </div>
         </div>
     `).join("");
 
@@ -171,7 +182,51 @@ $("memberName").addEventListener("keydown", e => {
 });
 
 $("memberList").addEventListener("click", e => {
-    const id = e.target.dataset.remove;
+    const editButton = e.target.closest("[data-edit-member]");
+    if (editButton) {
+        editingMemberId = editButton.dataset.editMember;
+        renderMembers();
+        restoreExpenseDraft();
+        const input = $("memberList").querySelector(".member-name-input");
+        input.focus();
+        input.select();
+        return;
+    }
+
+    const saveButton = e.target.closest("[data-save-member]");
+    if (saveButton) {
+        const member = members.find(m => m.id === saveButton.dataset.saveMember);
+        const input = $("memberList").querySelector(".member-name-input");
+        if (!member || !input) return;
+
+        const name = input.value.trim();
+        if (!name) return alert("Enter member name");
+
+        if (members.some(m =>
+            m.id !== member.id && m.name.toLowerCase() === name.toLowerCase()
+        )) {
+            return alert("Member already exists");
+        }
+
+        member.name = name;
+        editingMemberId = null;
+        saveData();
+        renderMembers();
+        restoreExpenseDraft();
+        renderExpenses();
+        invalidateResults();
+        return;
+    }
+
+    if (e.target.closest("[data-cancel-member]")) {
+        editingMemberId = null;
+        renderMembers();
+        restoreExpenseDraft();
+        return;
+    }
+
+    const removeButton = e.target.closest("[data-remove]");
+    const id = removeButton?.dataset.remove;
     if (!id) return;
 
     if (!confirm("Remove this member from the group?")) return;
@@ -199,6 +254,14 @@ $("memberList").addEventListener("click", e => {
     restoreExpenseDraft();
     renderExpenses();
     invalidateResults();
+});
+
+$("memberList").addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.matches(".member-name-input")) {
+        $("memberList").querySelector("[data-save-member]").click();
+    } else if (e.key === "Escape" && e.target.matches(".member-name-input")) {
+        $("memberList").querySelector("[data-cancel-member]").click();
+    }
 });
 
 $("getStartedBtn").addEventListener("click", () => {

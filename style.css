@@ -517,6 +517,16 @@ button:hover {
     margin-top: 9px;
 }
 
+.member-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.member-name-input {
+    flex: 1;
+    min-width: 0;
+}
+
 .checkbox {
     display: flex;
     align-items: center;
