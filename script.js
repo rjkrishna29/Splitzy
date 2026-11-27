@@ -159,6 +159,7 @@ function renderMembers() {
     renderParticipants();
 
     $("continueToAppBtn").disabled = members.length === 0;
+    $("setupResetBtn").classList.toggle("hidden", members.length === 0);
     $("memberSetupHint").textContent = members.length
         ? `${members.length} member${members.length === 1 ? "" : "s"} added.`
         : "Add at least one member to continue.";
@@ -1283,8 +1284,7 @@ function invalidateResults() {
 
 // RESET GROUP
 
-$("resetBtn").addEventListener("click", () => {
-
+function resetGroup() {
     if (!confirm("Delete the entire group and all expenses?")) {
         return;
     }
@@ -1292,6 +1292,7 @@ $("resetBtn").addEventListener("click", () => {
     members = [];
     expenses = [];
     settlements = null;
+    editingMemberId = null;
 
     clearExpenseDraft();
 
@@ -1302,8 +1303,10 @@ $("resetBtn").addEventListener("click", () => {
     restoreExpenseDraft();
     invalidateResults();
     showScreen("memberSetupScreen");
+}
 
-});
+$("resetBtn").addEventListener("click", resetGroup);
+$("setupResetBtn").addEventListener("click", resetGroup);
 
 // INITIALIZE
 
