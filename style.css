@@ -1,68 +1,104 @@
 :root {
     color-scheme: light;
-    --page-bg: #f5f6fa;
+    --page-bg: #faf9f2;
     --surface: #fff;
-    --text: #202436;
-    --muted: #777;
-    --border: #eee;
-    --field-border: #ddd;
+    --text: #1c1b15;
+    --muted: #6f6b5b;
+    --border: #ece8d6;
+    --field-border: #d8d2bb;
     --field-bg: #fff;
-    --primary: #6658e8;
-    --primary-soft: #f5f4ff;
-    --secondary-bg: #eeeefe;
-    --secondary-text: #5143c7;
+    --primary: #e6b800;
+    --primary-text: #171407;
+    --primary-soft: #fff5cc;
+    --secondary-bg: #fff8df;
+    --secondary-text: #644e00;
     --danger-bg: #ffe9e9;
     --danger-text: #d33;
     --success: #16875d;
-    --disabled-bg: #c9c6e7;
-    --shadow: rgba(0,0,0,.04);
-    --focus: #8d83f2;
-    --report-border: #e8e8ee;
+    --disabled-bg: #e6dcaf;
+    --shadow: rgba(49,39,0,.06);
+    --focus: #9a7200;
+    --report-border: #e4ddc3;
+    --welcome-gradient-start: #f5cf3f;
+    --welcome-gradient-mid: #f8de78;
+    --welcome-gradient-end: #eab800;
+    --welcome-glow: rgba(255,255,255,.55);
+    --welcome-shadow: rgba(116,88,0,.18);
+    --welcome-text: #171407;
+    --welcome-eyebrow: rgba(23,20,7,.72);
+    --welcome-copy: rgba(23,20,7,.86);
+    --welcome-note: rgba(23,20,7,.72);
+    --welcome-icon-bg: #171407;
+    --welcome-icon-text: #f5c400;
 }
 
 :root[data-theme="dark"] {
     color-scheme: dark;
-    --page-bg: #15161c;
-    --surface: #22242d;
-    --text: #edf0f7;
-    --muted: #a7adbb;
-    --border: #383b48;
-    --field-border: #484b59;
-    --field-bg: #2a2d37;
-    --primary: #796df0;
-    --primary-soft: #302d50;
-    --secondary-bg: #343640;
-    --secondary-text: #d4d0ff;
-    --danger-bg: #482c32;
-    --danger-text: #ff9a9a;
-    --success: #66d6a5;
-    --disabled-bg: #4b4967;
-    --shadow: rgba(0,0,0,.24);
-    --focus: #a59cff;
-    --report-border: #3d414d;
+    --page-bg: #090a0b;
+    --surface: #171819;
+    --text: #f4f1df;
+    --muted: #b5b19d;
+    --border: #35352f;
+    --field-border: #55513a;
+    --field-bg: #111210;
+    --primary: #f5c400;
+    --primary-text: #171407;
+    --primary-soft: #302a10;
+    --secondary-bg: #292719;
+    --secondary-text: #f4d45c;
+    --danger-bg: #452627;
+    --danger-text: #ffaaaa;
+    --success: #72d6a0;
+    --disabled-bg: #9a8719;
+    --shadow: rgba(0,0,0,.4);
+    --focus: #ffdf57;
+    --report-border: #44402d;
+    --welcome-gradient-start: #10110e;
+    --welcome-gradient-mid: #25210f;
+    --welcome-gradient-end: #524300;
+    --welcome-glow: rgba(255,215,0,.16);
+    --welcome-shadow: rgba(0,0,0,.5);
+    --welcome-text: #fff8dc;
+    --welcome-eyebrow: rgba(255,248,220,.76);
+    --welcome-copy: rgba(255,248,220,.86);
+    --welcome-note: rgba(255,248,220,.7);
+    --welcome-icon-bg: #f5c400;
+    --welcome-icon-text: #171407;
 }
 
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) {
         color-scheme: dark;
-        --page-bg: #15161c;
-        --surface: #22242d;
-        --text: #edf0f7;
-        --muted: #a7adbb;
-        --border: #383b48;
-        --field-border: #484b59;
-        --field-bg: #2a2d37;
-        --primary: #796df0;
-        --primary-soft: #302d50;
-        --secondary-bg: #343640;
-        --secondary-text: #d4d0ff;
-        --danger-bg: #482c32;
-        --danger-text: #ff9a9a;
-        --success: #66d6a5;
-        --disabled-bg: #4b4967;
-        --shadow: rgba(0,0,0,.24);
-        --focus: #a59cff;
-        --report-border: #3d414d;
+        --page-bg: #090a0b;
+        --surface: #171819;
+        --text: #f4f1df;
+        --muted: #b5b19d;
+        --border: #35352f;
+        --field-border: #55513a;
+        --field-bg: #111210;
+        --primary: #f5c400;
+        --primary-text: #171407;
+        --primary-soft: #302a10;
+        --secondary-bg: #292719;
+        --secondary-text: #f4d45c;
+        --danger-bg: #452627;
+        --danger-text: #ffaaaa;
+        --success: #72d6a0;
+        --disabled-bg: #9a8719;
+        --shadow: rgba(0,0,0,.4);
+        --focus: #ffdf57;
+        --report-border: #44402d;
+        --welcome-gradient-start: #10110e;
+        --welcome-gradient-mid: #25210f;
+        --welcome-gradient-end: #524300;
+        --welcome-glow: rgba(255,215,0,.16);
+        --welcome-shadow: rgba(0,0,0,.5);
+        --welcome-text: #fff8dc;
+        --welcome-eyebrow: rgba(255,248,220,.76);
+        --welcome-copy: rgba(255,248,220,.86);
+        --welcome-note: rgba(255,248,220,.7);
+        --welcome-icon-bg: #f5c400;
+        --welcome-icon-text: #171407;
     }
 }
 
@@ -153,10 +189,15 @@ header p {
     padding: clamp(32px, 7vw, 72px);
     border-radius: 26px;
     background:
-        radial-gradient(circle at 90% 12%, rgba(255,255,255,.2), transparent 30%),
-        linear-gradient(135deg, #5143c7, #7568ed 60%, #8a80f4);
-    color: white;
-    box-shadow: 0 24px 60px rgba(81, 67, 199, .2);
+        radial-gradient(circle at 90% 12%, var(--welcome-glow), transparent 30%),
+        linear-gradient(
+            135deg,
+            var(--welcome-gradient-start),
+            var(--welcome-gradient-mid) 60%,
+            var(--welcome-gradient-end)
+        );
+    color: var(--welcome-text);
+    box-shadow: 0 24px 60px var(--welcome-shadow);
 }
 
 .welcome-brand {
@@ -174,8 +215,8 @@ header p {
     width: 38px;
     height: 38px;
     border-radius: 12px;
-    background: white;
-    color: #5b4bd5;
+    background: var(--welcome-icon-bg);
+    color: var(--welcome-icon-text);
     font-size: 23px;
 }
 
@@ -193,7 +234,7 @@ header p {
 }
 
 .welcome-card .eyebrow {
-    color: rgba(255,255,255,.76);
+    color: var(--welcome-eyebrow);
     margin-bottom: 16px;
 }
 
@@ -369,7 +410,7 @@ header p {
 
 .welcome-copy {
     max-width: 520px;
-    color: rgba(255,255,255,.86);
+    color: var(--welcome-copy);
     font-size: 17px;
     line-height: 1.6;
 }
@@ -380,8 +421,8 @@ header p {
     gap: 22px;
     margin-top: 30px;
     padding: 14px 20px;
-    background: white;
-    color: #5143c7;
+    background: var(--welcome-icon-bg);
+    color: var(--welcome-icon-text);
 }
 
 .welcome-button span {
@@ -389,7 +430,7 @@ header p {
 }
 
 .welcome-note {
-    color: rgba(255,255,255,.7);
+    color: var(--welcome-note);
     font-size: 13px;
     margin-top: 20px;
 }
@@ -485,7 +526,7 @@ input:focus, select:focus {
 
 button {
     background: var(--primary);
-    color: white;
+    color: var(--primary-text);
     border: none;
     padding: 12px 17px;
     border-radius: 8px;
