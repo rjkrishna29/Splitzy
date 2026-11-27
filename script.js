@@ -158,11 +158,13 @@ function renderMembers() {
     renderContributionInputs();
     renderParticipants();
 
-    $("continueToAppBtn").disabled = members.length === 0;
+    $("continueToAppBtn").disabled = members.length < 2;
     $("setupResetBtn").classList.toggle("hidden", members.length === 0);
-    $("memberSetupHint").textContent = members.length
-        ? `${members.length} member${members.length === 1 ? "" : "s"} added.`
-        : "Add at least one member to continue.";
+    $("memberSetupHint").textContent = members.length < 2
+        ? members.length === 0
+            ? "Add at least two members to continue."
+            : "Add one more member to continue."
+        : `${members.length} members added.`;
 }
 
 function escapeHTML(value) {
@@ -290,7 +292,7 @@ $("backToWelcomeBtn").addEventListener("click", () => {
 });
 
 $("continueToAppBtn").addEventListener("click", () => {
-    if (!members.length) return;
+    if (members.length < 2) return;
     showScreen("appScreen");
 });
 
@@ -886,9 +888,11 @@ function validateExpenseForSettlement(expense, memberIds) {
 }
 
 function calculateSettlements() {
-    if (!members.length || !expenses.length) {
+    if (members.length < 2 || !expenses.length) {
         invalidateResults();
-        alert("Add members and expenses first");
+        alert(members.length < 2
+            ? "Add at least two members before splitting bills."
+            : "Add expenses before splitting bills.");
         return false;
     }
 
